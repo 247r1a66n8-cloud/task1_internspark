@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart To-Do List</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    max-width:800px;
+}
+
+.card{
+    border:none;
+    border-radius:20px;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.list-group-item{
+    border-radius:10px !important;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.task-date{
+    font-size:12px;
+    color:#666;
+}
+
+h1{
+    color:#333;
+    font-weight:bold;
+}
+
+.progress{
+    height:25px;
+}
+
+.progress-bar{
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+<div class="card shadow-lg p-4">
+
+<h1 class="text-center mb-4">
+📝 Smart To-Do List App
+</h1>
+
+<div class="row g-2">
+
+<div class="col-md-5">
+<input
+type="text"
+id="taskInput"
+class="form-control"
+placeholder="Enter Task">
+</div>
+
+<div class="col-md-3">
+<input
+type="date"
+id="dueDate"
+class="form-control">
+</div>
+
+<div class="col-md-2">
+<button
+class="btn btn-success w-100"
+onclick="addTask()">
+Add
+</button>
+</div>
+
+<div class="col-md-2">
+<button
+class="btn btn-dark w-100"
+onclick="toggleDarkMode()">
+🌙
+</button>
+</div>
+
+</div>
+
+<hr>
+
+<input
+type="text"
+id="searchBox"
+class="form-control mb-3"
+placeholder="Search Tasks...">
+
+<div class="progress mb-3">
+
+<div
+id="progressBar"
+class="progress-bar progress-bar-striped progress-bar-animated"
+style="width:0%">
+0%
+</div>
+
+</div>
+
+<div class="mb-3">
+
+<span class="badge bg-primary">
+Total:
+<span id="totalTasks">0</span>
+</span>
+
+<span class="badge bg-success">
+Completed:
+<span id="completedTasks">0</span>
+</span>
+
+</div>
+
+<ul id="taskList" class="list-group"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+let tasks =
+JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+localStorage.setItem(
+"tasks",
+JSON.stringify(tasks)
+);
+}
+
+function addTask(){
+
+const taskInput =
+document.getElementById("taskInput");
+
+const dueDate =
+document.getElementById("dueDate");
+
+if(taskInput.value.trim()===""){
+alert("Please enter a task");
+return;
+}
+
+tasks.push({
+text:taskInput.value,
+date:dueDate.value,
+completed:false
+});
+
+saveTasks();
+
+taskInput.value="";
+dueDate.value="";
+
+displayTasks();
+}
+
+function displayTasks(){
+
+const taskList =
+document.getElementById("taskList");
+
+taskList.innerHTML="";
+
+let completedCount=0;
+
+tasks.forEach((task,index)=>{
+
+if(task.completed){
+completedCount++;
+}
+
+taskList.innerHTML += `
+
+<li class="list-group-item">
+
+<div>
+
+<span
+class="${task.completed ? "completed" : ""}"
+style="cursor:pointer"
+onclick="toggleTask(${index})">
+
+${task.text}
+
+</span>
+
+<br>
+
+<small class="task-date">
+
+📅 ${task.date || "No Date"}
+
+</small>
+
+</div>
+
+<div>
+
+<button
+class="btn btn-warning btn-sm"
+onclick="editTask(${index})">
+
+Edit
+
+</button>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="deleteTask(${index})">
+
+Delete
+
+</button>
+
+</div>
+
+</li>
+
+`;
+
+});
+
+updateStats(completedCount);
+}
+
+function deleteTask(index){
+
+tasks.splice(index,1);
+
+saveTasks();
+
+displayTasks();
+}
+
+function toggleTask(index){
+
+tasks[index].completed =
+!tasks[index].completed;
+
+saveTasks();
+
+displayTasks();
+}
+
+function editTask(index){
+
+let newTask = prompt(
+"Edit Task",
+tasks[index].text
+);
+
+if(newTask){
+
+tasks[index].text =
+newTask;
+
+saveTasks();
+
+displayTasks();
+}
+}
+
+function updateStats(completed){
+
+let total = tasks.length;
+
+document.getElementById(
+"totalTasks"
+).innerText = total;
+
+document.getElementById(
+"completedTasks"
+).innerText = completed;
+
+let percent =
+total===0 ? 0 :
+(completed/total)*100;
+
+document.getElementById(
+"progressBar"
+).style.width =
+percent + "%";
+
+document.getElementById(
+"progressBar"
+).innerText =
+Math.round(percent) + "%";
+}
+
+document.getElementById(
+"searchBox"
+).addEventListener(
+"keyup",
+function(){
+
+let value =
+this.value.toLowerCase();
+
+let items =
+document.querySelectorAll(
+"#taskList li"
+);
+
+items.forEach(item=>{
+
+item.style.display =
+item.innerText
+.toLowerCase()
+.includes(value)
+?
+"flex"
+:
+"none";
+
+});
+
+});
+
+function toggleDarkMode(){
+
+document.body.classList.toggle(
+"bg-dark"
+);
+
+document.body.classList.toggle(
+"text-white"
+);
+
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
